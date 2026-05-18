@@ -140,6 +140,83 @@ app.post('/users', async (req: Request, res: Response) => {
 
 })
 
+app.delete('/users/:id', async(req : Request, res : Response)=>{
+    try{
+
+        const { id } = req.params;
+
+        const result = await pool.query(`DELETE FROM users WHERE id = $1 RETURNING *`, [id]);
+
+        if(result.rowCount === 0){
+             return res.status(404).json({
+                message : `User with id ${id} is not found`,
+                success : false,
+                author : 'Md. Sakib Hossen'
+            })
+        }
+
+        res.status(200).json({
+            message : 'User deleted successfully',
+            success : true,
+            author : 'Md. Sakib Hossen',
+            data : result.rows[0]
+        })
+
+    }catch(err : any){
+          res.status(500).json({
+            success: false,
+            message: err.message,
+            error : err
+        })
+    }
+})
+
+app.put('/users/:id', async(req : Request, res : Response)=>{
+    try{
+
+        const { id } = req.params;
+
+        const {name, email, age, isActive, role} = req.body;
+
+        const result = await pool.query(`
+            UPDATE users
+            SET
+            name = COALESCE($1, name),
+            email = COALESCE($2, email),
+            age = COALESCE($3, age),
+            isActive = COALESCE($4, isActive),
+            role = COALESCE($5, role),
+            updatedAt = NOW()
+            WHERE id = $6
+            RETURNING *
+        `, [name, email, age, isActive, role, id]);
+
+        if(result.rowCount === 0){
+             return res.status(404).json({
+                message : `User with id ${id} is not found`,
+                success : false,
+                author : 'Md. Sakib Hossen'
+            })
+        }
+
+        res.status(200).json({
+            message : 'User updated successfully',
+            success : true,
+            author : 'Md. Sakib Hossen',
+            data : result.rows[0]
+        })
+
+    }catch(err : any){
+          res.status(500).json({
+            success: false,
+            message: err.message,
+            error : err
+        })
+    }
+})
+
 app.listen(port, () => {
     console.log(`This app listening on port ${port}`)
 })
+
+
