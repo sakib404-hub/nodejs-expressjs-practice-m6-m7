@@ -84,6 +84,37 @@ app.get('/users', async (req: Request, res: Response) => {
     }
 })
 
+app.get('/users/:id', async (req : Request, res : Response)=>{
+    try{
+
+        const { id } = req.params;
+
+        const result = await pool.query(`SELECT * FROM users WHERE id = $1`, [id]);
+
+        if(result.rowCount === 0){
+            return res.status(404).json({
+                message : `User with id ${id} is not found`,
+                success : false,
+                author : 'Md. Sakib Hossen'
+            })
+        }
+
+        res.status(200).json({
+            message : 'User retrieved successfully',
+            success : true,
+            author : 'Md. Sakib Hossen',
+            data : result.rows[0]
+        })
+
+    }catch(err : any){
+         res.status(500).json({
+            success: false,
+            message: err.message,
+            error : err
+        })
+    }
+})
+
 app.post('/users', async (req: Request, res: Response) => {
 
     try{
