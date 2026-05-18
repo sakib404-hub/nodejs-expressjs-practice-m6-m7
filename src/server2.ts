@@ -15,6 +15,39 @@ const pool = new Pool({
     connectionString : config.connectionString
 })
 
+const initDB = async() =>{
+    try{
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS users(
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            email VARCHAR(255) NOT NULL UNIQUE,
+            age INT NOT NULL,
+            isActive BOOLEAN NOT NULL,
+            role VARCHAR(50) NOT NULL,
+
+            createdAt TIMESTAMPTZ DEFAULT NOW(),
+            updatedAt TIMESTAMPTZ DEFAULT NOW()
+            )`)
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS products(
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            description TEXT,
+            price DECIMAL(10, 2) NOT NULL,
+
+            createdAt TIMESTAMPTZ DEFAULT NOW(),
+            updatedAt TIMESTAMPTZ DEFAULT NOW()
+            )`)
+
+        console.log('Data is connected successfully');
+    }catch(err){
+        console.log(err);
+    }
+}
+
+initDB();
+
 app.get('/', (req : Request, res : Response) => {
   res.status(200).json({
     message : 'Hello World! this is an express server!',
